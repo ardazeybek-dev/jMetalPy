@@ -135,6 +135,31 @@ class Gao2020TestCases(unittest.TestCase):
     def test_name(self):
         self.assertEqual("Gao2020", self.problem.name())
 
+    def test_should_evaluate_match_the_reference_c_implementation(self):
+        cases = [
+            (
+                [40.0, 0.35, 333.0, 20.0, 3000.0, 0.1, 308.0, 150.0, 0.1],
+                [15661026.251024999, 9142503.3456149995, -55808.296513465],
+            ),
+            (
+                [100.0, 0.5, 363.0, 40.0, 4000.0, 3.0, 328.0, 200.0, 2.0],
+                [27720222.637500003, 19209387.995499998, -107177.9621015],
+            ),
+            (
+                [70.0, 0.425, 348.0, 30.0, 3500.0, 1.55, 318.0, 175.0, 1.05],
+                [21261026.737381257, 13743262.215203751, -79578.085333241252],
+            ),
+        ]
+        for variables, objectives in cases:
+            with self.subTest(variables=variables):
+                solution = self.problem.create_solution()
+                solution.variables = variables
+
+                self.problem.evaluate(solution)
+
+                for expected, actual in zip(objectives, solution.objectives):
+                    self.assertAlmostEqual(expected, actual, places=6)
+
 
 class Goel2007TestCases(unittest.TestCase):
     def setUp(self):
