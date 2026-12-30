@@ -1,7 +1,9 @@
 import unittest
 from math import pi
 
-from jmetal.problem.multiobjective.constrained import Srinivas, Tanaka
+import pytest
+
+from jmetal.problem.multiobjective.constrained import Binh2, Srinivas, Tanaka
 
 
 class SrinivasTestCases(unittest.TestCase):
@@ -58,6 +60,31 @@ class TanakaTestCases(unittest.TestCase):
     def test_should_get_name_return_the_right_name(self):
         problem = Tanaka()
         self.assertEqual("Tanaka", problem.name())
+
+
+class TestBinh2:
+    @pytest.mark.parametrize(
+        "variables, objectives, constraints",
+        [
+            ([5.0, 0.0], [100.0, 25.0], [25.0, 10.3]),
+            ([1.0, 3.0], [40.0, 20.0], [0.0, 77.3]),
+            ([0.0, 3.0], [36.0, 29.0], [-9.0, 92.3]),
+        ],
+    )
+    def test_should_evaluate_set_the_objectives_and_constraints(
+        self, variables, objectives, constraints
+    ) -> None:
+        # Arrange
+        problem = Binh2()
+        solution = problem.create_solution()
+        solution.variables = variables
+
+        # Act
+        problem.evaluate(solution)
+
+        # Assert
+        assert solution.objectives == pytest.approx(objectives)
+        assert solution.constraints == pytest.approx(constraints)
 
 
 if __name__ == "__main__":
